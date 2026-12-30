@@ -16,7 +16,7 @@ $totalValues   = array_map(fn($r) => round($r['total_value'], 2), array_values($
 $investedCaps  = array_map(fn($r) => round($r['total_invested'], 2), array_values($timeSeries));
 
 // Build per-ETF datasets
-$palette     = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+$palette     = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777'];
 $etfDatasets = [];
 $colorIndex  = 0;
 
@@ -29,7 +29,7 @@ foreach ($positions as $isin => $pos) {
 
     $color         = $palette[$colorIndex % count($palette)];
     $etfDatasets[] = [
-        'label'           => "{$pos['symbol']} ({$isin})",
+        'label' => "{$pos['name']} ({$pos['symbol']})",
         'data'            => $series,
         'borderColor'     => $color,
         'backgroundColor' => $color,
@@ -48,21 +48,48 @@ foreach ($positions as $isin => $pos) {
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; background: #f8fafc; color: #0f172a; }
         .container { max-width: 1150px; margin: auto; }
-        .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        .nav a { text-decoration: none; color: #2563eb; font-weight: 600; margin-right: 1rem; }
+        .meta { color: #475569; margin-bottom: 1.5rem; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        /* Replace your existing .nav rules in <style> with these: */
+        .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 0.9rem; border-bottom: 1px solid #cbd5e1; flex-wrap: wrap; gap: 1rem; }
+        .nav-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+        .nav-tabs a, .nav-tabs .active-tab { text-decoration: none; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.88rem; font-weight: 600; }
+        .nav-tabs a { color: #334155; background: #e2e8f0; }
+        .nav-tabs a:hover { background: #cbd5e1; color: #0f172a; }
+        .nav-tabs .active-tab { background: #2563eb; color: #ffffff; }
+        .nav-links a { text-decoration: none; color: #2563eb; font-weight: 600; margin-right: 1rem; }
+        .nav-links a:hover { text-decoration: underline; }
+        .badge { background: #e2e8f0; color: #1e293b; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; }
+
         .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 2rem; }
         h2 { margin-top: 0; font-size: 1.15rem; color: #1e293b; }
     </style>
 </head>
 <body>
 <div class="container">
-    <div class="nav">
-        <div>
-            <a href="index.php">&larr; Back to Data Tables</a>
-            <span>Cache Hits: <strong><?= $cacheStats['hits'] ?></strong> | Downloads: <strong><?= $cacheStats['misses'] ?></strong></span>
+     <div class="nav">
+        <div class="nav-tabs">
+            <a href="index.php">Data Tables</a>
+            <span class="active-tab">Timeline Charts</span>
+            <a href="pie.php">Allocation Pie</a>
+            <a href="manage.php">Manage Holdings</a>
+            <a href="benchmark.php">Benchmark</a>
         </div>
-        <a href="?refresh=1">Force Refresh Data</a>
     </div>
+     <div class="meta">
+        <div class="nav-links">
+            <span>
+                <!--End Date: <strong><?= htmlspecialchars($endDate) ?></strong> |-->
+                End date: <span class="badge"><?= htmlspecialchars($config['end_date']) ?></span>
+                Cache Hits: <span class="badge"><?= $cacheStats['hits'] ?></span>
+                API Downloads: <span class="badge"><?= $cacheStats['misses'] ?></span>
+            </span>
+        </div>
+        <div>
+            <a class="btn" href="?refresh=1">Force Refresh from Yahoo</a>
+        </div>
+    </div>
+
+
 
     <div class="card">
         <h2>1. Total Portfolio Value vs. Invested Capital</h2>
@@ -83,7 +110,6 @@ foreach ($positions as $isin => $pos) {
 
     const s = document.createElement('script');
     s.src = 'https://' + 'cdn.jsdelivr.' + 'net/npm/chart.js';
-    //s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.j';
     s.onload = initCharts;
     document.head.appendChild(s);
 
@@ -101,7 +127,6 @@ foreach ($positions as $isin => $pos) {
                 datasets: [
                     { label: 'Total Portfolio Value', data: totalValues, borderColor: '#16a34a', backgroundColor: 'rgba(22, 163, 74, 0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
                     { label: 'Invested Capital', data: investedCaps, borderColor: '#64748b', borderDash: new Array(6, 4), borderWidth: 2, pointRadius: 0 }
-
                 ]
             },
             options: commonOptions

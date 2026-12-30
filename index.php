@@ -33,6 +33,15 @@ $grandReturn   = $grandInvested > 0 ? ($grandPnL / $grandInvested) * 100 : 0;
         .container { max-width: 1200px; margin: auto; }
         h1, h2 { margin-bottom: 0.5rem; }
         .meta { color: #475569; margin-bottom: 1.5rem; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        /* Replace your existing .nav rules in <style> with these: */
+        .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 0.9rem; border-bottom: 1px solid #cbd5e1; flex-wrap: wrap; gap: 1rem; }
+        .nav-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+        .nav-tabs a, .nav-tabs .active-tab { text-decoration: none; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.88rem; font-weight: 600; }
+        .nav-tabs a { color: #334155; background: #e2e8f0; }
+        .nav-tabs a:hover { background: #cbd5e1; color: #0f172a; }
+        .nav-tabs .active-tab { background: #2563eb; color: #ffffff; }
+        .nav-links a { text-decoration: none; color: #2563eb; font-weight: 600; margin-right: 1rem; }
+        .nav-links a:hover { text-decoration: underline; }
         .btn { background: #2563eb; color: #fff; text-decoration: none; padding: 0.45rem 0.9rem; border-radius: 5px; font-size: 0.85rem; font-weight: 500; }
         .btn:hover { background: #1d4ed8; }
         .badge { background: #e2e8f0; color: #1e293b; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; }
@@ -50,12 +59,24 @@ $grandReturn   = $grandInvested > 0 ? ($grandPnL / $grandInvested) * 100 : 0;
 </head>
 <body>
 <div class="container">
+     <div class="nav">
+        <div class="nav-tabs">
+            <span class="active-tab">Data Tables</span>
+            <a href="charts.php">Timeline Charts</a>
+            <a href="pie.php">Allocation Pie</a>
+            <a href="manage.php">Manage Holdings</a>
+            <a href="benchmark.php">Benchmark</a>
+        </div>
+    </div>
+
     <h1>Portfolio Time-Series Report</h1>
     <div class="meta">
-        <div>
-            End Date: <strong><?= htmlspecialchars($endDate) ?></strong> |
-            Cache Hits: <span class="badge"><?= $cacheStats['hits'] ?></span>
-            API Downloads: <span class="badge"><?= $cacheStats['misses'] ?></span>
+        <div class="nav-links">
+            <span>
+                End Date: <span class="badge"><?= htmlspecialchars($endDate) ?></span> |
+                Cache Hits: <span class="badge"><?= $cacheStats['hits'] ?></span>
+                API Downloads: <span class="badge"><?= $cacheStats['misses'] ?></span>
+            </span>
         </div>
         <div>
             <a class="btn" href="?refresh=1">Force Refresh from Yahoo</a>
@@ -90,10 +111,10 @@ $grandReturn   = $grandInvested > 0 ? ($grandPnL / $grandInvested) * 100 : 0;
             <?php foreach ($positions as $p): ?>
                 <tr>
                     <td>
-                        <strong><?= htmlspecialchars($p['isin']) ?></strong><br>
-                        <small><?= htmlspecialchars($p['symbol']) ?></small>
+                        <strong><?= htmlspecialchars($p['name']) ?></strong><br>
+                        <small><?= htmlspecialchars($p['symbol']) ?> (<?= htmlspecialchars($p['isin']) ?>)</small>
                     </td>
-                    <td><?= htmlspecialchars($p['name']) ?></td>
+                    <td><?= htmlspecialchars($p['name']) ?> <br><small>(<?= htmlspecialchars($p['symbol']) ?>)</small></td>
                     <td><?= number_format($p['shares'], 4) ?></td>
                     <td>
                         <?= htmlspecialchars($p['actual_start_date']) ?>
@@ -130,6 +151,7 @@ $grandReturn   = $grandInvested > 0 ? ($grandPnL / $grandInvested) * 100 : 0;
         </tfoot>
     </table>
 
+<!--
     <h2>2. Daily Portfolio Valuation Time Series</h2>
     <div class="table-scroll">
         <table>
@@ -168,6 +190,8 @@ $grandReturn   = $grandInvested > 0 ? ($grandPnL / $grandInvested) * 100 : 0;
             </tbody>
         </table>
     </div>
+-->
 </div>
 </body>
 </html>
+
