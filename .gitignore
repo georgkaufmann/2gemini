@@ -1,0 +1,8 @@
+#-------------------------------------------
+# .gitignore file for tutorial 
+#-------------------------------------------
+Untitled*.ipynb
+*noshow.ipynb
+old/
+div/
+.ipynb_checkpoints/
